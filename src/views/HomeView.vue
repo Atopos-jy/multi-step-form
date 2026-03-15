@@ -24,25 +24,58 @@
                 <div class="form form-name">
                   <div class="labels">
                     <label for="name" class="label-name">姓名</label>
-                    <label for="name" v-if="validation.nameVal === false" class="alert">此字段为必填项</label>
                   </div>
-                  <input v-model="commonsStore.personalInfo.name" type="text" id="name" placeholder="例如：张三" :class="[{'error': validation.nameVal === false}]" required />
+                  <div class="input-wrapper">
+                    <input 
+                      v-model="commonsStore.personalInfo.name" 
+                      type="text" 
+                      id="name" 
+                      placeholder="例如：张三" 
+                      :class="[{'error': validation.name.touched && !validation.name.valid}]" 
+                      @blur="validation.name.touched = true"
+                      required 
+                    />
+                    <img v-if="validation.name.valid && validation.name.touched" src="@/assets/images/icon-checkmark.svg" class="check-icon" />
+                  </div>
+                  <label for="name" v-if="validation.name.touched && !validation.name.valid" class="alert">{{ validation.name.message }}</label>
                 </div>
                 
                 <div class="form form-email">
                   <div class="labels">
                     <label for="email" class="label-name">电子邮件地址</label>
-                    <label for="email" v-if="validation.emailVal === false" class="alert">此字段为必填项</label>
                   </div>
-                  <input v-model="commonsStore.personalInfo.email" type="text" id="email" placeholder="例如：zhangsan@example.com" :class="[{'error': validation.emailVal === false}]" required />
+                  <div class="input-wrapper">
+                    <input 
+                      v-model="commonsStore.personalInfo.email" 
+                      type="text" 
+                      id="email" 
+                      placeholder="例如：zhangsan@example.com" 
+                      :class="[{'error': validation.email.touched && !validation.email.valid}]" 
+                      @blur="validation.email.touched = true"
+                      required 
+                    />
+                    <img v-if="validation.email.valid && validation.email.touched" src="@/assets/images/icon-checkmark.svg" class="check-icon" />
+                  </div>
+                  <label for="email" v-if="validation.email.touched && !validation.email.valid" class="alert">{{ validation.email.message }}</label>
                 </div>
                 
                 <div class="form form-phone">
                   <div class="labels">
                     <label for="phone" class="label-name">电话号码</label>
-                    <label for="phone" v-if="validation.phoneVal === false" class="alert">此字段为必填项</label>
                   </div>
-                  <input v-model="commonsStore.personalInfo.phone" type="text" id="phone" placeholder="例如：+86 138 0000 0000" :class="[{'error': validation.phoneVal === false}]" required/>
+                  <div class="input-wrapper">
+                    <input 
+                      v-model="commonsStore.personalInfo.phone" 
+                      type="text" 
+                      id="phone" 
+                      placeholder="例如：+86 138 0000 0000" 
+                      :class="[{'error': validation.phone.touched && !validation.phone.valid}]" 
+                      @blur="validation.phone.touched = true"
+                      required
+                    />
+                    <img v-if="validation.phone.valid && validation.phone.touched" src="@/assets/images/icon-checkmark.svg" class="check-icon" />
+                  </div>
+                  <label for="phone" v-if="validation.phone.touched && !validation.phone.valid" class="alert">{{ validation.phone.message }}</label>
                 </div>
               </div>
 
@@ -52,7 +85,7 @@
                 <!-- 3 buttons -->
                 <div class="options">
                   <button v-for="item in items.STEP2" :key="item.name" :class="['option non-selected', {'selected': item.id === commonsStore.plan}]" @click="commonsStore.setPlanItem(item.id)">
-                    <img :src="require(`@/assets/images/${item.icon}`)" class="icon" />
+                    <img :src="getIconUrl(item.icon)" class="icon" />
                     <div class="info">
                       <div class="option-nm card-nm">{{ item.name }}</div>
                       <div class="dollar card-des" v-if="!isYearly">{{ item.monthly }}</div>
@@ -80,8 +113,8 @@
               <!--          STEP 3          -->
               <div v-else-if="commonsStore.nowTab === '3'" class="third-step">
                 <div class="addons">
-                  <button v-for="addon in items.STEP3" :key="addon.id" :class="['addon non-selected', {'selected':commonsStore.addons.indexOf(addon) !== -1}]" @click="commonsStore.setAddonItems(addon)">
-                    <span :class="['checkbox', {'check': commonsStore.addons.indexOf(addon) !== -1}]">
+                  <button v-for="addon in items.STEP3" :key="addon.id" :class="['addon non-selected', {'selected': isAddonSelected(addon)}]" @click="commonsStore.setAddonItems(addon)">
+                    <span :class="['checkbox', {'check': isAddonSelected(addon)}]">
                       <img src="@/assets/images/icon-checkmark.svg">
                     </span>
                     <div class="txts">
@@ -105,7 +138,7 @@
                         <div v-if="!isYearly">&nbsp;（月度）</div>
                         <div v-if="isYearly">&nbsp;（年度）</div>
                       </div>
-                      <div @click="()=>commonsStore.nowTab = '2'" class="change-plan">更改</div>
+                      <div @click="()=>commonsStore.setTabActive('2')" class="change-plan">更改</div>
                     </div>
                     <div class="plan-cost mg-lft impt-txt">
                       <span class="">{{ isYearly ? nowPlan.yearly : nowPlan.monthly }}</span>
@@ -132,13 +165,13 @@
 
               <!--          Thank you page          -->
               <div v-if="commonsStore.nowTab === '5'">
-                <diV class="appreciate">
+                <div class="appreciate">
                   <img src="@/assets/images/icon-thank-you.svg" class="thankyou-icon">
                   <div class="thank-you">感谢您的订阅！</div>
                   <div class="notice">
                     感谢您确认订阅！我们希望您使用愉快。如果您需要任何支持，请随时发送电子邮件至 support@loremgaming.com 联系我们。
                   </div>
-                </diV>
+                </div>
               </div>
               
             </div>
@@ -155,148 +188,133 @@
 </template>
 
 <script setup lang="ts">
-/* eslint-disable */
-import { reactive, ref, watch } from 'vue'
-import type { Ref } from 'vue'
+import { ref, reactive, computed, watch, onUnmounted } from 'vue'
 import { useCommonsStore } from '@/stores/modules/commons'
-import { IContent } from '@/types/content'
+import type { IContent } from '@/types/content'
+import type { IStep2, IStep3 } from '@/types/items'
 import _ from 'lodash'
-import { IStep2, IStep3 } from '@/types/items'
+import { validateName, validateEmail, validatePhone, type FieldValidationState } from '@/utils/validators'
+import { createDebouncedValidator, type ValidationCallback } from '@/utils/validators'
 
-const tabs = require('@/assets/data/tabs-info.json')
-const content = require('@/assets/data/content.json')
-const items = require('@/assets/data/items.json')
+import tabs from '@/assets/data/tabs-info.json'
+import contentJson from '@/assets/data/content.json'
+import items from '@/assets/data/items.json'
 
 const commonsStore = useCommonsStore()
+const content = contentJson as IContent[]
 
-//left nav
+// ========== 计算属性 ==========
 
-let nowContent : IContent = reactive({
-  id: "",
-  title: "",
-  semititle: ""
+const nowContent = computed<IContent>(() => 
+  content.find(item => item.id === commonsStore.nowTab) || { id: '', title: '', semititle: '' }
+)
+
+const isYearly = ref(false)
+const setOptions = () => { isYearly.value = !isYearly.value }
+
+// 获取图标 URL
+const getIconUrl = (iconName: string): string => {
+  return require(`@/assets/images/${iconName}`)
+}
+
+const isAddonSelected = (addon: IStep3): boolean => 
+  commonsStore.addons.some(a => a.id === addon.id)
+
+const nowPlan = computed<IStep2>(() => 
+  items.STEP2.find((item: IStep2) => item.id === commonsStore.plan) || items.STEP2[0]
+)
+
+const totalCost = computed<string>(() => {
+  if (commonsStore.nowTab !== '4') return ''
+  const plan = nowPlan.value
+  const planCost = Number((isYearly.value ? plan.yearly : plan.monthly).replace(/[^0-9]/g, ''))
+  const addonCosts = commonsStore.addons.map((a: IStep3) => 
+    Number((isYearly.value ? a.yearly : a.monthly).replace(/[^0-9]/g, ''))
+  )
+  const total = planCost + _.sum(addonCosts)
+  return isYearly.value ? `$${total}/yr` : `$${total}/mo`
 })
 
-const setTabContent = (tabId:string) => {
-  commonsStore.setTabActive(tabId)
+// ========== 表单验证 ==========
 
-  content.forEach((item: IContent)=>{
-    if(item.id === commonsStore.nowTab) {
-      nowContent = item
-    }
-  })
-}
-
-const onSubmit = () : void => {
-  if((commonsStore.nowTab === '1' && checkForm()) || (commonsStore.nowTab === '2' || commonsStore.nowTab === '3' || commonsStore.nowTab === '4')) {
-    setTabContent(String(Number(commonsStore.nowTab)+1))
-    
-    // 如果进入感谢页面（步骤5），标记为已完成，但不立即清除数据
-    // 数据会在用户下次输入新手机号时自动切换
-  }
-}
-
-const goBack = () : void => {
-  setTabContent(String(Number(commonsStore.nowTab)-1))
-}
-
-// step2
-
-const isYearly : Ref<boolean> = ref(false)
-
-const setOptions = () => {
-  isYearly.value = !isYearly.value
-}
-
-// step4
-let totalCost: Ref<string> = ref('')
-let nowPlan: Ref<IStep2> = ref(_.cloneDeep(items.STEP2[0]))
-
-const setSelectedOptions = () => {
-  items.STEP2.forEach((item:IStep2) => {
-    if(item.id === commonsStore.plan) {
-      nowPlan.value = item
-    }
-  })
-  sumCost()
-}
-
-const sumCost = () => {
-  const planCost : string = isYearly.value ? _.cloneDeep(nowPlan.value).yearly.replace(/[^0-9]/g, "") : _.cloneDeep(nowPlan.value).monthly.replace(/[^0-9]/g, "")
-  let addonCosts : Array<number> = []
-  commonsStore.addons.forEach((addon:IStep3)=>{
-    isYearly.value ? addonCosts.push(Number(_.cloneDeep(addon).yearly.replace(/[^0-9]/g, ""))) : addonCosts.push(Number(_.cloneDeep(addon).monthly.replace(/[^0-9]/g, "")))
-  })
-
-  totalCost.value = isYearly.value ? '$' + String(Number(planCost) + _.sum(addonCosts)) + '/yr' : '$' + String(Number(planCost) + _.sum(addonCosts)) + '/mo'
-}
-
-watch(()=>commonsStore.nowTab, ()=>{
-  if(commonsStore.nowTab === '4') {
-    setSelectedOptions()
-  }
+const validation = reactive<{
+  name: FieldValidationState
+  email: FieldValidationState
+  phone: FieldValidationState
+}>({
+  name: { valid: true, message: '', touched: false },
+  email: { valid: true, message: '', touched: false },
+  phone: { valid: true, message: '', touched: false }
 })
 
-// validation check
+// 创建防抖验证器（单一实例）
+const nameValidator = createDebouncedValidator(validateName)
+const emailValidator = createDebouncedValidator(validateEmail)
+const phoneValidator = createDebouncedValidator(validatePhone)
 
-// step1
-const validation : any = reactive({
-  nameVal: true,
-  emailVal: true,
-  phoneVal: true
+// 统一的验证回调
+const handleValidationResult = (field: 'name' | 'email' | 'phone'): ValidationCallback => 
+  (result) => {
+    validation[field].valid = result.valid
+    validation[field].message = result.message
+  }
+
+// 监听输入变化
+watch(() => commonsStore.personalInfo.name, (val) => {
+  if (validation.name.touched) nameValidator.validate(val, handleValidationResult('name'))
+})
+watch(() => commonsStore.personalInfo.email, (val) => {
+  if (validation.email.touched) emailValidator.validate(val, handleValidationResult('email'))
+})
+watch(() => commonsStore.personalInfo.phone, (val) => {
+  if (validation.phone.touched) phoneValidator.validate(val, handleValidationResult('phone'))
 })
 
-const checkForm = () => {
-  if(_.isEmpty(commonsStore.personalInfo.name)) {
-    validation.nameVal = false
-    return false
-  }
-  else {
-    validation.nameVal = true
-  }
+// 清理
+onUnmounted(() => {
+  nameValidator.cancel()
+  emailValidator.cancel()
+  phoneValidator.cancel()
+})
 
-  if(_.isEmpty(commonsStore.personalInfo.email)) {
-    validation.emailVal = false
-    return false
-  }
-  else {
-    validation.emailVal = true
-  }
-
-  if(_.isEmpty(commonsStore.personalInfo.phone)) {
-    validation.phoneVal = false
-    return false
-  }
-  else {
-    validation.phoneVal = true
-  }
-
-  return true
+// 提交验证
+const checkForm = (): boolean => {
+  (['name', 'email', 'phone'] as const).forEach(field => { validation[field].touched = true })
+  
+  const nameResult = validateName(commonsStore.personalInfo.name)
+  const emailResult = validateEmail(commonsStore.personalInfo.email)
+  const phoneResult = validatePhone(commonsStore.personalInfo.phone)
+  
+  validation.name = { ...validation.name, ...nameResult }
+  validation.email = { ...validation.email, ...emailResult }
+  validation.phone = { ...validation.phone, ...phoneResult }
+  
+  return nameResult.valid && emailResult.valid && phoneResult.valid
 }
 
-watch(()=> commonsStore.personalInfo, ()=>{
-  if(!_.isEmpty(commonsStore.personalInfo.name)) {
-    validation.nameVal = true
-  }
-  if(!_.isEmpty(commonsStore.personalInfo.email)) {
-    validation.emailVal = true
-  }
-  if(!_.isEmpty(commonsStore.personalInfo.phone)) {
-    validation.phoneVal = true
-  }
-}, { deep: true })
+// ========== 步骤控制 ==========
 
-/**
- * 监听手机号变化，自动同步用户数据
- * 当用户输入手机号（长度>=11）后，自动恢复该手机号的历史数据
- */
+const setTabContent = (tabId: string) => commonsStore.setTabActive(tabId)
+
+const onSubmit = (): void => {
+  const canProceed = commonsStore.nowTab === '1' ? checkForm() : true
+  if (canProceed && ['1', '2', '3', '4'].includes(commonsStore.nowTab)) {
+    setTabContent(String(Number(commonsStore.nowTab) + 1))
+  }
+}
+
+const goBack = (): void => {
+  setTabContent(String(Number(commonsStore.nowTab) - 1))
+}
+
+// ========== 手机号同步 ==========
+
 watch(() => commonsStore.personalInfo.phone, (newPhone, oldPhone) => {
-  // 手机号长度达到11位时，尝试同步数据
-  if (newPhone && newPhone.length >= 11 && newPhone !== oldPhone) {
+  if (newPhone?.length >= 11 && newPhone !== oldPhone) {
     commonsStore.syncUserData(newPhone)
   }
 })
 
-setTabContent("1")
-
+// 初始化
+setTabContent('1')
 </script>
