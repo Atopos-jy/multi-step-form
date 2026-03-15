@@ -2,13 +2,13 @@ import debounce from 'lodash/debounce'
 import type { PiniaPluginContext } from 'pinia'
 import type { IPersonal, IStep3 } from '@/types/items'
 
-// localStorage key
-const STORAGE_KEY = 'multi-step-form-data'
+// localStorage key - 多用户数据结构
+const ROOT_STORAGE_KEY = 'multi_form_user_data'
 // 数据过期时间：7天（毫秒）
 const EXPIRE_TIME = 7 * 24 * 60 * 60 * 1000
 
-// 存储的数据结构
-interface PersistedData {
+// 单个用户的表单数据结构
+export interface UserFormData {
   nowTab: string
   personalInfo: IPersonal
   plan: string
@@ -16,38 +16,86 @@ interface PersistedData {
   timestamp: number
 }
 
+// 多用户数据结构：{手机号: 用户数据}
+interface MultiUserData {
+  [phone: string]: UserFormData
+}
+
 /**
- * 保存数据到 localStorage（防抖处理，500ms）
+ * 保存指定手机号的用户数据到 localStorage（防抖处理，500ms）
+ * @param phone 手机号作为用户唯一标识
+ * @param data 用户表单数据
  */
-const saveToStorage = debounce((data: PersistedData) => {
+const saveToStorageInternal = (phone: string, data: UserFormData) => {
   try {
-    const dataToSave = {
+    const allUserData: MultiUserData = JSON.parse(localStorage.getItem(ROOT_STORAGE_KEY) || '{}')
+    allUserData[phone] = {
       ...data,
       timestamp: Date.now()
     }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave))
+    localStorage.setItem(ROOT_STORAGE_KEY, JSON.stringify(allUserData))
   } catch (error) {
     console.warn('Failed to save form data to localStorage:', error)
   }
-}, 500)
+}
+
+// 防抖包装：500ms 内多次调用只保存一次
+// 使用单一防抖函数，避免手机号变化时创建多个函数
+let debouncedSaveInstance: ReturnType<typeof debounce> | null = null
+let lastPhone = ''
+
+function getDebouncedSave(phone: string) {
+  // 如果手机号变化了，需要创建新的防抖函数
+  if (phone !== lastPhone || !debouncedSaveInstance) {
+    // 取消旧的防抖（如果有）
+    if (debouncedSaveInstance) {
+      debouncedSaveInstance.cancel()
+    }
+    lastPhone = phone
+    debouncedSaveInstance = debounce((data: UserFormData) => {
+      saveToStorageInternal(phone, data)
+    }, 500)
+  }
+  return debouncedSaveInstance
+}
 
 /**
- * 从 localStorage 恢复数据
+ * 保存数据到 localStorage（带防抖）
+ * @param phone 手机号
+ * @param data 用户表单数据
  */
-export function restoreFromStorage(): PersistedData | null {
+export function saveToStorage(phone: string, data: UserFormData): void {
+  if (!phone) return
+  const debouncedSave = getDebouncedSave(phone)
+  debouncedSave(data)
+}
+
+/**
+ * 从 localStorage 恢复指定手机号的数据
+ * @param phone 手机号
+ * @returns 该手机号的历史数据，不存在或过期则返回 null
+ */
+export function restoreFromStorage(phone: string): UserFormData | null {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY)
+    if (!phone) return null
+    
+    const saved = localStorage.getItem(ROOT_STORAGE_KEY)
     if (!saved) return null
 
-    const data: PersistedData = JSON.parse(saved)
+    const allUserData: MultiUserData = JSON.parse(saved)
+    const userData = allUserData[phone]
+    
+    if (!userData) return null
     
     // 检查数据是否过期（超过7天）
-    if (Date.now() - data.timestamp > EXPIRE_TIME) {
-      localStorage.removeItem(STORAGE_KEY)
+    if (Date.now() - userData.timestamp > EXPIRE_TIME) {
+      // 删除过期数据
+      delete allUserData[phone]
+      localStorage.setItem(ROOT_STORAGE_KEY, JSON.stringify(allUserData))
       return null
     }
 
-    return data
+    return userData
   } catch (error) {
     console.warn('Failed to restore form data from localStorage:', error)
     return null
@@ -55,11 +103,23 @@ export function restoreFromStorage(): PersistedData | null {
 }
 
 /**
- * 清除 localStorage 中的数据
+ * 清除指定手机号的 localStorage 数据
+ * @param phone 手机号
  */
-export function clearStorage(): void {
+export function clearStorage(phone?: string): void {
   try {
-    localStorage.removeItem(STORAGE_KEY)
+    if (phone) {
+      // 清除指定用户数据
+      const saved = localStorage.getItem(ROOT_STORAGE_KEY)
+      if (saved) {
+        const allUserData: MultiUserData = JSON.parse(saved)
+        delete allUserData[phone]
+        localStorage.setItem(ROOT_STORAGE_KEY, JSON.stringify(allUserData))
+      }
+    } else {
+      // 清除所有数据
+      localStorage.removeItem(ROOT_STORAGE_KEY)
+    }
   } catch (error) {
     console.warn('Failed to clear form data from localStorage:', error)
   }
@@ -67,6 +127,7 @@ export function clearStorage(): void {
 
 /**
  * Pinia Plugin：自动持久化表单数据
+ * 根据当前用户的手机号自动关联保存
  */
 export function formPersistencePlugin({ store }: PiniaPluginContext) {
   // 只在 commonsStore 上启用持久化
@@ -74,16 +135,19 @@ export function formPersistencePlugin({ store }: PiniaPluginContext) {
 
   // 监听状态变化，自动保存（防抖500ms）
   store.$subscribe((mutation, state) => {
-    const data: PersistedData = {
+    const phone = state.personalInfo.phone
+    // 只有输入了手机号才保存
+    if (!phone) return
+    
+    const data: UserFormData = {
       nowTab: state.nowTab,
       personalInfo: state.personalInfo,
       plan: state.plan,
       addons: state.addons,
       timestamp: Date.now()
     }
-    saveToStorage(data)
+    saveToStorage(phone, data)
   })
 }
 
-export { STORAGE_KEY, EXPIRE_TIME }
-export type { PersistedData }
+export { ROOT_STORAGE_KEY, EXPIRE_TIME }

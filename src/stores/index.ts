@@ -1,1 +1,1 @@
-export { useCommonsStore } from './commons'
+export { useCommonsStore } from './modules/commons'

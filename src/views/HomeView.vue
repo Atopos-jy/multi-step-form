@@ -158,7 +158,7 @@
 /* eslint-disable */
 import { reactive, ref, watch } from 'vue'
 import type { Ref } from 'vue'
-import { useCommonsStore } from '@/stores/commons'
+import { useCommonsStore } from '@/stores/modules/commons'
 import { IContent } from '@/types/content'
 import _ from 'lodash'
 import { IStep2, IStep3 } from '@/types/items'
@@ -190,6 +190,9 @@ const setTabContent = (tabId:string) => {
 const onSubmit = () : void => {
   if((commonsStore.nowTab === '1' && checkForm()) || (commonsStore.nowTab === '2' || commonsStore.nowTab === '3' || commonsStore.nowTab === '4')) {
     setTabContent(String(Number(commonsStore.nowTab)+1))
+    
+    // 如果进入感谢页面（步骤5），标记为已完成，但不立即清除数据
+    // 数据会在用户下次输入新手机号时自动切换
   }
 }
 
@@ -283,6 +286,16 @@ watch(()=> commonsStore.personalInfo, ()=>{
   }
 }, { deep: true })
 
+/**
+ * 监听手机号变化，自动同步用户数据
+ * 当用户输入手机号（长度>=11）后，自动恢复该手机号的历史数据
+ */
+watch(() => commonsStore.personalInfo.phone, (newPhone, oldPhone) => {
+  // 手机号长度达到11位时，尝试同步数据
+  if (newPhone && newPhone.length >= 11 && newPhone !== oldPhone) {
+    commonsStore.syncUserData(newPhone)
+  }
+})
 
 setTabContent("1")
 
