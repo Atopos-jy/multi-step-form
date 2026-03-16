@@ -31,14 +31,14 @@
               <div v-if="commonsStore.nowTab === '1'">
                 <div class="form form-name">
                   <div class="labels">
-                    <label for="name" class="label-name">姓名</label>
+                    <label for="name" class="label-name">{{ t('form.name.label') }}</label>
                   </div>
                   <div class="input-wrapper">
                     <input 
                       v-model="commonsStore.personalInfo.name" 
                       type="text" 
                       id="name" 
-                      placeholder="例如：张三" 
+                      :placeholder="t('form.name.placeholder')" 
                       :class="[{'error': validation.name.touched && !validation.name.valid}]" 
                       @blur="validation.name.touched = true"
                       required 
@@ -50,14 +50,14 @@
                 
                 <div class="form form-email">
                   <div class="labels">
-                    <label for="email" class="label-name">电子邮件地址</label>
+                    <label for="email" class="label-name">{{ t('form.email.label') }}</label>
                   </div>
                   <div class="input-wrapper">
                     <input 
                       v-model="commonsStore.personalInfo.email" 
                       type="text" 
                       id="email" 
-                      placeholder="例如：zhangsan@example.com" 
+                      :placeholder="t('form.email.placeholder')" 
                       :class="[{'error': validation.email.touched && !validation.email.valid}]" 
                       @blur="validation.email.touched = true"
                       required 
@@ -69,14 +69,14 @@
                 
                 <div class="form form-phone">
                   <div class="labels">
-                    <label for="phone" class="label-name">电话号码</label>
+                    <label for="phone" class="label-name">{{ t('form.phone.label') }}</label>
                   </div>
                   <div class="input-wrapper">
                     <input 
                       v-model="commonsStore.personalInfo.phone" 
                       type="text" 
                       id="phone" 
-                      placeholder="例如：+86 138 0000 0000" 
+                      :placeholder="t('form.phone.placeholder')" 
                       :class="[{'error': validation.phone.touched && !validation.phone.valid}]" 
                       @blur="validation.phone.touched = true"
                       required
@@ -95,10 +95,10 @@
                   <button v-for="item in items.STEP2" :key="item.name" :class="['option non-selected', {'selected': item.id === commonsStore.plan}]" @click="commonsStore.setPlanItem(item.id)">
                     <img :src="getIconUrl(item.icon)" class="icon" />
                     <div class="info">
-                      <div class="option-nm card-nm">{{ item.name }}</div>
+                      <div class="option-nm card-nm">{{ getPlanLabel(item.id) }}</div>
                       <div class="dollar card-des" v-if="!isYearly">{{ item.monthly }}</div>
                       <div class="dollar card-des" v-if="isYearly">{{ item.yearly }}</div>
-                      <div v-if="isYearly" class="discount">{{ item.discount }}</div>
+                      <div v-if="isYearly" class="discount">{{ t('form.planDiscount') }}</div>
                     </div>
                   </button>
                 </div>
@@ -106,14 +106,14 @@
                 <!-- toggle -->
                 <div class="select-area">
                   <div class="btn-area">
-                    <span :class="['period', {'m-or-y':!isYearly}]">月度</span>
+                    <span :class="['period', {'m-or-y':!isYearly}]">{{ t('common.monthly') }}</span>
                     <span class="toggle">
                       <input type="checkbox" id="toggle" :value="isYearly" @change="setOptions" hidden/>
                       <label for="toggle" class="switch" >
                         <span class="toggle-btn"></span>
                       </label>
                     </span>
-                    <span :class="['period', {'m-or-y':isYearly}]">年度</span>
+                    <span :class="['period', {'m-or-y':isYearly}]">{{ t('common.yearly') }}</span>
                   </div>
                 </div>
               </div>
@@ -126,8 +126,8 @@
                       <img src="@/assets/images/icon-checkmark.svg">
                     </span>
                     <div class="txts">
-                      <div class="card-nm">{{ addon.title }}</div>
-                      <div class="card-des">{{ addon.semititle }}</div>
+                      <div class="card-nm">{{ getAddonTitle(addon.id) }}</div>
+                      <div class="card-des">{{ getAddonDesc(addon.id) }}</div>
                     </div>
                     <div class="price" v-if="!isYearly">{{ addon.monthly }}</div>
                     <div class="price" v-if="isYearly">{{ addon.yearly }}</div>
@@ -142,11 +142,11 @@
                   <div :class="['plan-wrap', {'plus' : commonsStore.addons.length !== 0}]">
                     <div class="plan">
                       <div class="name impt-txt">
-                        <div>{{ nowPlan.name }}</div>
-                        <div v-if="!isYearly">&nbsp;（月度）</div>
-                        <div v-if="isYearly">&nbsp;（年度）</div>
+                        <div>{{ getPlanLabel(commonsStore.plan) }}</div>
+                        <div v-if="!isYearly">&nbsp;({{ t('common.monthly') }})</div>
+                        <div v-if="isYearly">&nbsp;({{ t('common.yearly') }})</div>
                       </div>
-                      <div @click="()=>commonsStore.setTabActive('2')" class="change-plan">更改</div>
+                      <div @click="()=>commonsStore.setTabActive('2')" class="change-plan">{{ t('common.change') }}</div>
                     </div>
                     <div class="plan-cost mg-lft impt-txt">
                       <span class="">{{ isYearly ? nowPlan.yearly : nowPlan.monthly }}</span>
@@ -155,7 +155,7 @@
 
                   <div class="addon-wrap" v-if="commonsStore.addons.length !== 0">
                     <div v-for="addon in commonsStore.addons" :key="addon.id" class="addons">
-                      <span>{{ addon.title }}</span>
+                      <span>{{ getAddonTitle(addon.id) }}</span>
                       <div class="addon-cost mg-lft">
                         <span v-if="!isYearly">{{ addon.monthly }}</span>
                         <span v-if="isYearly">{{ addon.yearly }}</span>
@@ -165,8 +165,8 @@
                 </div>
 
                 <div class="total">
-                  <span v-if="!isYearly">总计（每月）</span>
-                  <span v-if="isYearly">总计（每年）</span>
+                  <span v-if="!isYearly">{{ t('common.totalMonthly') }}</span>
+                  <span v-if="isYearly">{{ t('common.totalYearly') }}</span>
                   <span class="total-cost mg-lft">{{ totalCost }}</span>
                 </div>
               </div>
@@ -175,19 +175,19 @@
               <div v-if="commonsStore.nowTab === '5'">
                 <div class="appreciate">
                   <img src="@/assets/images/icon-thank-you.svg" class="thankyou-icon">
-                  <div class="thank-you">感谢您的订阅！</div>
+                  <div class="thank-you">{{ t('steps.thankYou.title') }}</div>
                   <div class="notice">
-                    感谢您确认订阅！我们希望您使用愉快。如果您需要任何支持，请随时发送电子邮件至 support@loremgaming.com 联系我们。
+                    {{ t('steps.thankYou.desc') }}
                   </div>
-                  <button class="thankyou-btn" @click="goToEdit">编辑信息</button>
+                  <button class="thankyou-btn" @click="goToEdit">{{ t('common.editInfo') }}</button>
                 </div>
               </div>
               
             </div>
             <div :class="['btns', {'none': commonsStore.nowTab === '5'}]" v-if="commonsStore.nowTab !== '5'">
-              <button class="lft-btn" @click="goBack" v-if="commonsStore.nowTab !== '1'">返回</button>
-              <button class="rgt-btn" v-if="commonsStore.nowTab !== '4'" @click="onSubmit">下一步</button>
-              <button class="rgt-btn confirm" v-else-if="commonsStore.nowTab === '4'" @click="onSubmit">确认</button>
+              <button class="lft-btn" @click="goBack" v-if="commonsStore.nowTab !== '1'">{{ t('common.back') }}</button>
+              <button class="rgt-btn" v-if="commonsStore.nowTab !== '4'" @click="onSubmit">{{ t('common.next') }}</button>
+              <button class="rgt-btn confirm" v-else-if="commonsStore.nowTab === '4'" @click="onSubmit">{{ t('common.confirm') }}</button>
             </div>
         </div>
 
@@ -202,27 +202,44 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, watch, onUnmounted, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useCommonsStore } from '@/stores/modules/commons'
 import type { IContent } from '@/types/content'
 import type { IStep2, IStep3, StepType } from '@/types/items'
 import _ from 'lodash'
-import { validateName, validateEmail, validatePhone, type FieldValidationState } from '@/utils/validators'
-import { createDebouncedValidator, type ValidationCallback } from '@/utils/validators'
+import { createDebouncedValidator } from '@/utils/validators'
+import type { FieldValidationState, ValidationResult } from '@/utils/validators'
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 
-import tabs from '@/assets/data/tabs-info.json'
-import contentJson from '@/assets/data/content.json'
 import items from '@/assets/data/items.json'
 
+const { t, locale } = useI18n()
 const commonsStore = useCommonsStore()
-const content = contentJson as IContent[]
 
 // ========== 计算属性 ==========
 
-const nowContent = computed<IContent>(() => 
-  content.find(item => item.id === commonsStore.nowTab) || { id: '', title: '', semititle: '' }
-)
+const tabs = computed(() => [
+  { id: '1', step: t('steps.step1.step'), name: t('steps.step1.name') },
+  { id: '2', step: t('steps.step2.step'), name: t('steps.step2.name') },
+  { id: '3', step: t('steps.step3.step'), name: t('steps.step3.name') },
+  { id: '4', step: t('steps.step4.step'), name: t('steps.step4.name') }
+])
+
+const nowContent = computed<IContent>(() => {
+  switch (commonsStore.nowTab) {
+    case '1':
+      return { id: '1', title: t('steps.step1.title'), semititle: t('steps.step1.desc') }
+    case '2':
+      return { id: '2', title: t('steps.step2.title'), semititle: t('steps.step2.desc') }
+    case '3':
+      return { id: '3', title: t('steps.step3.title'), semititle: t('steps.step3.desc') }
+    case '4':
+      return { id: '4', title: t('steps.step4.title'), semititle: t('steps.step4.desc') }
+    default:
+      return { id: '', title: '', semititle: '' }
+  }
+})
 
 const isYearly = ref(false)
 const setOptions = () => { isYearly.value = !isYearly.value }
@@ -239,6 +256,33 @@ const nowPlan = computed<IStep2>(() =>
   items.STEP2.find((item: IStep2) => item.id === commonsStore.plan) || items.STEP2[0]
 )
 
+const planKeyById: Record<string, 'arcade' | 'advanced' | 'pro'> = {
+  '1': 'arcade',
+  '2': 'advanced',
+  '3': 'pro'
+}
+
+const addonKeyById: Record<string, 'onlineService' | 'largerStorage' | 'customProfile'> = {
+  '1': 'onlineService',
+  '2': 'largerStorage',
+  '3': 'customProfile'
+}
+
+const getPlanLabel = (planId: string): string => {
+  const key = planKeyById[planId]
+  return key ? t(`form.plan.${key}`) : planId
+}
+
+const getAddonTitle = (addonId: string): string => {
+  const key = addonKeyById[addonId]
+  return key ? t(`form.addon.${key}`) : addonId
+}
+
+const getAddonDesc = (addonId: string): string => {
+  const key = addonKeyById[addonId]
+  return key ? t(`form.addonDesc.${key}`) : ''
+}
+
 const totalCost = computed<string>(() => {
   if (commonsStore.nowTab !== '4') return ''
   const plan = nowPlan.value
@@ -252,6 +296,25 @@ const totalCost = computed<string>(() => {
 
 // ========== 表单验证 ==========
 
+const validateNameLocalized = (value: string): ValidationResult => {
+  if (!value || value.trim() === '') return { valid: false, message: t('validation.name.required') }
+  return { valid: true, message: '' }
+}
+
+const validateEmailLocalized = (value: string): ValidationResult => {
+  const emailReg = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  if (!value) return { valid: false, message: t('validation.email.required') }
+  if (!emailReg.test(value)) return { valid: false, message: t('validation.email.invalid') }
+  return { valid: true, message: '' }
+}
+
+const validatePhoneLocalized = (value: string): ValidationResult => {
+  const phoneReg = /^1[3-9]\d{9}$/
+  if (!value) return { valid: false, message: t('validation.phone.required') }
+  if (!phoneReg.test(value)) return { valid: false, message: t('validation.phone.invalid') }
+  return { valid: true, message: '' }
+}
+
 const validation = reactive<{
   name: FieldValidationState
   email: FieldValidationState
@@ -263,16 +326,15 @@ const validation = reactive<{
 })
 
 // 创建防抖验证器（单一实例）
-const nameValidator = createDebouncedValidator(validateName)
-const emailValidator = createDebouncedValidator(validateEmail)
-const phoneValidator = createDebouncedValidator(validatePhone)
+const nameValidator = createDebouncedValidator(validateNameLocalized)
+const emailValidator = createDebouncedValidator(validateEmailLocalized)
+const phoneValidator = createDebouncedValidator(validatePhoneLocalized)
 
 // 统一的验证回调
-const handleValidationResult = (field: 'name' | 'email' | 'phone'): ValidationCallback => 
-  (result) => {
-    validation[field].valid = result.valid
-    validation[field].message = result.message
-  }
+const handleValidationResult = (field: 'name' | 'email' | 'phone') => (result: ValidationResult) => {
+  validation[field].valid = result.valid
+  validation[field].message = result.message
+}
 
 // 监听输入变化
 watch(() => commonsStore.personalInfo.name, (val) => {
@@ -292,13 +354,19 @@ onUnmounted(() => {
   phoneValidator.cancel()
 })
 
+watch(locale, () => {
+  if (validation.name.touched) nameValidator.validate(commonsStore.personalInfo.name, handleValidationResult('name'))
+  if (validation.email.touched) emailValidator.validate(commonsStore.personalInfo.email, handleValidationResult('email'))
+  if (validation.phone.touched) phoneValidator.validate(commonsStore.personalInfo.phone, handleValidationResult('phone'))
+})
+
 // 提交验证
 const checkForm = (): boolean => {
   (['name', 'email', 'phone'] as const).forEach(field => { validation[field].touched = true })
   
-  const nameResult = validateName(commonsStore.personalInfo.name)
-  const emailResult = validateEmail(commonsStore.personalInfo.email)
-  const phoneResult = validatePhone(commonsStore.personalInfo.phone)
+  const nameResult = validateNameLocalized(commonsStore.personalInfo.name)
+  const emailResult = validateEmailLocalized(commonsStore.personalInfo.email)
+  const phoneResult = validatePhoneLocalized(commonsStore.personalInfo.phone)
   
   validation.name = { ...validation.name, ...nameResult }
   validation.email = { ...validation.email, ...emailResult }
