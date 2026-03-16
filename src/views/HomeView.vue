@@ -188,7 +188,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, watch, onUnmounted } from 'vue'
+import { ref, reactive, computed, watch, onUnmounted, onMounted } from 'vue'
 import { useCommonsStore } from '@/stores/modules/commons'
 import type { IContent } from '@/types/content'
 import type { IStep2, IStep3 } from '@/types/items'
@@ -242,9 +242,9 @@ const validation = reactive<{
   email: FieldValidationState
   phone: FieldValidationState
 }>({
-  name: { valid: true, message: '', touched: false },
-  email: { valid: true, message: '', touched: false },
-  phone: { valid: true, message: '', touched: false }
+  name: { valid: null, message: '', touched: false },
+  email: { valid: null, message: '', touched: false },
+  phone: { valid: null, message: '', touched: false }
 })
 
 // 创建防抖验证器（单一实例）
@@ -309,12 +309,14 @@ const goBack = (): void => {
 
 // ========== 手机号同步 ==========
 
-watch(() => commonsStore.personalInfo.phone, (newPhone, oldPhone) => {
-  if (newPhone?.length >= 11 && newPhone !== oldPhone) {
+watch(() => commonsStore.personalInfo.phone, (newPhone) => {
+  if (newPhone?.length === 11) {
     commonsStore.syncUserData(newPhone)
   }
 })
 
 // 初始化
-setTabContent('1')
+onMounted(() => {
+  setTabContent('1')
+})
 </script>
