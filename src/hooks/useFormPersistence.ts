@@ -1,6 +1,7 @@
 import debounce from 'lodash/debounce'
 import type { PiniaPluginContext } from 'pinia'
 import type { IPersonal, IStep3 } from '@/types/items'
+import { validateName, validateEmail, validatePhone } from '@/utils/validators'
 
 // localStorage key - 多用户数据结构
 const ROOT_STORAGE_KEY = 'multi_form_user_data'
@@ -135,9 +136,13 @@ export function formPersistencePlugin({ store }: PiniaPluginContext) {
 
   // 监听状态变化，自动保存（防抖500ms）
   store.$subscribe((mutation, state) => {
-    const phone = state.personalInfo.phone
-    // 只有输入了手机号才保存
+    if ((state as any).isRestoring) return
+    const phone = (state as any).personalInfo?.phone
     if (!phone) return
+    const nameValid = validateName((state as any).personalInfo?.name || '').valid
+    const emailValid = validateEmail((state as any).personalInfo?.email || '').valid
+    const phoneValid = validatePhone(phone || '').valid
+    if (!(nameValid && emailValid && phoneValid)) return
     
     const data: UserFormData = {
       nowTab: state.nowTab,
