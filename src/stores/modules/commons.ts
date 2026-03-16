@@ -1,12 +1,13 @@
 import { defineStore } from "pinia";
 import { IPersonal, IStep3 } from "@/types/items";
 import { restoreFromStorage, clearStorage } from "@/hooks/useFormPersistence";
-
+import { StepType } from "@/types/items";
 export const useCommonsStore = defineStore("commonsStore", {
   state: () => {
     // 默认初始状态（不再自动恢复，改为通过 syncUserData 手动恢复）
     return {
       nowTab: "1" as string,
+      completedSteps: [] as Array<StepType>,
       personalInfo: {
         name: "",
         email: "",
@@ -18,8 +19,33 @@ export const useCommonsStore = defineStore("commonsStore", {
     };
   },
   actions: {
-    setTabActive(tabId: string) {
-      this.nowTab = tabId;
+    // 标记步骤为已完成
+    markStepCompleted(step: StepType) {
+      if (!this.completedSteps.includes(step)) {
+        this.completedSteps.push(step);
+        // 按数字排序
+        this.completedSteps.sort((a, b) => Number(a) - Number(b));
+      }
+    },
+    setTabActive(tabId: string, options?: { force?: boolean }) {
+      const currentStepNum = Number(this.nowTab);
+      const targetStepNum = Number(tabId);
+
+      if (tabId === this.nowTab) return;
+
+      if (options?.force) {
+        this.nowTab = tabId;
+        return;
+      }
+
+      if (targetStepNum < currentStepNum) {
+        this.nowTab = tabId;
+        return;
+      }
+
+      if (this.completedSteps.includes(tabId as StepType)) {
+        this.nowTab = tabId;
+      }
     },
     setPlanItem(planId: string) {
       this.plan = planId;

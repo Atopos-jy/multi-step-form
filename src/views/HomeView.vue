@@ -4,8 +4,16 @@
       <div class="box">
         <div class="navbar">
           <ul>
-            <li v-for="tab in tabs" :key="tab.id" class="step">
-              <div :class="['num', {'clicked':tab.id === commonsStore.nowTab}]">{{ tab.id }}</div>
+            <li
+              v-for="tab in tabs"
+              :key="tab.id"
+              :class="['step', { disabled: !isTabClickable(tab.id) }]"
+              @click="onTabClick(tab.id)"
+            >
+              <div :class="['num', { clicked: tab.id === commonsStore.nowTab }]">
+                {{ tab.id }}
+                <img v-if="isStepCompleted(tab.id)" src="@/assets/images/icon-checkmark.svg" class="step-check-icon" />
+              </div>
               <div class="item">
                 <div class="step-nm">{{ tab.step }}</div>
                 <div class="name">{{ tab.name }}</div>
@@ -171,6 +179,7 @@
                   <div class="notice">
                     感谢您确认订阅！我们希望您使用愉快。如果您需要任何支持，请随时发送电子邮件至 support@loremgaming.com 联系我们。
                   </div>
+                  <button class="thankyou-btn" @click="goToEdit">编辑信息</button>
                 </div>
               </div>
               
@@ -191,7 +200,7 @@
 import { ref, reactive, computed, watch, onUnmounted, onMounted } from 'vue'
 import { useCommonsStore } from '@/stores/modules/commons'
 import type { IContent } from '@/types/content'
-import type { IStep2, IStep3 } from '@/types/items'
+import type { IStep2, IStep3, StepType } from '@/types/items'
 import _ from 'lodash'
 import { validateName, validateEmail, validatePhone, type FieldValidationState } from '@/utils/validators'
 import { createDebouncedValidator, type ValidationCallback } from '@/utils/validators'
@@ -294,17 +303,34 @@ const checkForm = (): boolean => {
 
 // ========== 步骤控制 ==========
 
-const setTabContent = (tabId: string) => commonsStore.setTabActive(tabId)
+const setTabContent = (tabId: string, options?: { force?: boolean }) => commonsStore.setTabActive(tabId, options)
+
+const isStepCompleted = (tabId: string): boolean => commonsStore.completedSteps.includes(tabId as StepType)
+
+const isTabClickable = (tabId: string): boolean => {
+  if (tabId === commonsStore.nowTab) return true
+  return Number(tabId) < Number(commonsStore.nowTab) || isStepCompleted(tabId)
+}
+
+const onTabClick = (tabId: string): void => {
+  if (!isTabClickable(tabId)) return
+  setTabContent(tabId)
+}
 
 const onSubmit = (): void => {
   const canProceed = commonsStore.nowTab === '1' ? checkForm() : true
   if (canProceed && ['1', '2', '3', '4'].includes(commonsStore.nowTab)) {
-    setTabContent(String(Number(commonsStore.nowTab) + 1))
+    commonsStore.markStepCompleted(commonsStore.nowTab as StepType)
+    setTabContent(String(Number(commonsStore.nowTab) + 1), { force: true })
   }
 }
 
 const goBack = (): void => {
-  setTabContent(String(Number(commonsStore.nowTab) - 1))
+  setTabContent(String(Number(commonsStore.nowTab) - 1), { force: true })
+}
+
+const goToEdit = (): void => {
+  setTabContent('1', { force: true })
 }
 
 // ========== 手机号同步 ==========
@@ -317,6 +343,6 @@ watch(() => commonsStore.personalInfo.phone, (newPhone) => {
 
 // 初始化
 onMounted(() => {
-  setTabContent('1')
+  setTabContent('1', { force: true })
 })
 </script>

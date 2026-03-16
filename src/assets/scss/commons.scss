@@ -136,17 +136,41 @@ input {
   color: white;
   margin-bottom: 24px;
   margin-left: -10px;
+  cursor: pointer;
 
   .num {
     border: 1px solid #bde2fd;
     border-radius: 50%;
     padding: 7px 12px;
     font-family: "ubuntu-bold";
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+
+  .step-check-icon {
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+    width: 16px;
+    height: 16px;
+    background-color: #48cfad;
+    border-radius: 50%;
+    padding: 3px;
+    box-sizing: border-box;
+    object-fit: contain;
   }
 
   .clicked {
     background-color: #bde2fd;
     color: #12335e;
+  }
+
+  &.disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
   }
 
   .item {
@@ -488,6 +512,23 @@ input {
 .notice {
   line-height: 25px;
   color: #93939b;
+}
+
+.thankyou-btn {
+  cursor: pointer;
+  font-family: "ubuntu-regular";
+  border-radius: 8px;
+  padding: 13px 18px;
+  font-size: 16px;
+  color: white;
+  background-color: #413eff;
+  border: 1px solid #413eff;
+  margin-top: 15px;
+}
+
+.thankyou-btn:hover {
+  background-color: #6865ff;
+  border: 1px solid #6865ff;
 }
 
 /* ------------------------------ BUTTONS ------------------------------ */
