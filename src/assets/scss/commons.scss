@@ -344,6 +344,8 @@ input {
   padding: 20px 18px;
   width: 150px;
   //height: 170px;
+  font-size: 15px;
+  line-height: 22px;
   text-align: left;
 }
 
@@ -455,8 +457,8 @@ input {
   }
 
   .check {
-    background-color: #413eff;
-    border: 1px solid #413eff;
+    background-color: var(--btn-confirm-bg);
+    border: 1px solid var(--btn-confirm-bg);
     transition: all 0.05s ease-in;
   }
 
@@ -468,14 +470,14 @@ input {
   .price {
     font-family: "ubuntu-medium";
     margin-left: auto;
-    color: #5b49d9;
+    color: var(--btn-confirm-bg);
   }
 }
 
 /* ------------------------------ STEP 4 ------------------------------ */
 
 .costs {
-  background-color: #f8f9fe;
+  background-color: var(--bg-muted);
   padding: 20px 30px;
   border-radius: 10px;
 
@@ -485,7 +487,7 @@ input {
   }
 
   .plus {
-    border-bottom: 1px solid lightgray;
+    border-bottom: 1px solid var(--border-primary);
     padding-bottom: 30px;
   }
 
@@ -688,18 +690,18 @@ input {
     padding: 27px 25px;
     display: inline-block;
 
-    box-shadow: 0 8px 10px -4px rgb(213, 213, 213);
+    box-shadow: var(--shadow-card);
 
     margin: auto;
 
     .title {
       font-family: "ubuntu-bold";
       font-size: 24px;
-      color: #1a365b;
+      color: var(--text-primary);
     }
 
     .semi-title {
-      color: #95969b;
+      color: var(--text-secondary);
       width: 280px;
       line-height: 23px;
     }
@@ -723,7 +725,7 @@ input {
     }
 
     .label-name {
-      color: #215390;
+      color: var(--text-primary);
     }
   }
 
@@ -824,7 +826,7 @@ input {
     .total-cost {
       font-family: "ubuntu-bold";
       font-size: 18px;
-      color: #413eff;
+      color: var(--btn-confirm-bg);
     }
   }
 
@@ -838,7 +840,8 @@ input {
   // bottom buttons
   .btns {
     position: absolute;
-    background-color: white;
+    background-color: var(--bg-card);
+    border-top: 1px solid var(--border-primary);
 
     left: 50%;
     transform: translateX(-50%);
@@ -863,9 +866,9 @@ input {
     .rgt-btn {
       width: 92.84px;
       right: 15px;
-      color: white;
-      background-color: #03295a;
-      border: 1px solid #03295a;
+      color: var(--btn-text);
+      background-color: var(--btn-bg);
+      border: 1px solid var(--btn-bg);
     }
 
     .lft-btn {
@@ -890,5 +893,38 @@ input {
     .notice {
       font-size: 16px;
     }
+  }
+}
+
+@media (max-width: 768px) {
+  #switcher {
+    top: 10px;
+    right: 10px;
+    gap: 8px;
+    padding: 6px;
+    border-radius: 14px;
+  }
+
+  #switcher .switcher-btn,
+  #switcher .theme-toggle-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  #switcher .globe-icon,
+  #switcher .theme-icon {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* 移动端 switcher 里的下拉框 */
+@media (max-width: 768px) {
+  #switcher select {
+    font-size: 12px !important;
+  }
+
+  #switcher select option {
+    font-size: 10px !important;
   }
 }
