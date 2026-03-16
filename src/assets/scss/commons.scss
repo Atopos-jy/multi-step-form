@@ -4,7 +4,8 @@ body {
   width: 100%;
   height: auto;
 
-  background-color: #eef5ff;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
 }
 
 ul li {
@@ -36,32 +37,32 @@ input {
 
 //button css
 .non-selected {
-  background-color: white;
-  border: 1px solid #d9d9db;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-primary);
   border-radius: 10px;
   cursor: pointer;
 }
 
 .non-selected:hover {
   transition: all 0.2s ease-in;
-  border: 1px solid #534d93 !important;
+  border: 1px solid var(--border-focus) !important;
 }
 
 .selected {
-  background-color: #f8f9fe;
-  border: 1px solid #534d93;
+  background-color: var(--bg-muted);
+  border: 1px solid var(--border-focus);
 }
 
 // card
 .card-nm {
   font-family: "ubuntu-bold";
   font-size: 16px;
-  color: #1a365b;
+  color: var(--text-primary);
 }
 
 .card-des {
   font-size: 14px;
-  color: #95969b;
+  color: var(--text-secondary);
 }
 
 //margin
@@ -72,7 +73,7 @@ input {
 //text
 .impt-txt {
   font-family: "ubuntu-bold";
-  color: #1a365b;
+  color: var(--text-primary);
 }
 
 //font
@@ -105,12 +106,12 @@ input {
 
   @media (min-width: 971px) {
     .box {
-      background-color: white;
+      background-color: var(--bg-card);
       width: 100%;
       height: 100%;
 
       border-radius: 20px;
-      box-shadow: 1px 4px 11px rgb(213, 213, 213);
+      box-shadow: var(--shadow-card);
 
       box-sizing: border-box;
 
@@ -118,6 +119,47 @@ input {
       grid-template-columns: 300px 610px;
     }
   }
+}
+
+#switcher {
+  position: absolute;
+  top: 26px;
+  right: -72px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--switcher-bg);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-float);
+}
+
+#switcher .switcher-btn,
+#switcher .theme-toggle-btn {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--switcher-btn-bg);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+}
+
+#switcher .switcher-btn:hover,
+#switcher .theme-toggle-btn:hover {
+  background: var(--switcher-btn-bg-hover);
+}
+
+#switcher .globe-icon,
+#switcher .theme-icon {
+  width: 24px;
+  height: 24px;
+  filter: var(--icon-filter);
 }
 
 .navbar {
@@ -205,11 +247,11 @@ input {
     .title {
       font-family: "ubuntu-bold";
       font-size: 30px;
-      color: #1a365b;
+      color: var(--text-primary);
     }
 
     .semi-title {
-      color: #95969b;
+      color: var(--text-secondary);
     }
   }
 }
@@ -258,31 +300,32 @@ input {
 .form {
   input {
     font-family: "ubuntu-bold";
-    border: 1px solid #d9d9db;
+    border: 1px solid var(--border-primary);
     border-radius: 10px;
     padding: 15px;
     padding-right: 40px; // Ensure text doesn't overlap check icon
     width: 100%;
     box-sizing: border-box;
     font-size: 16px;
-    color: #1a365b;
+    color: var(--text-primary);
+    background-color: var(--bg-card);
   }
 
   input:focus {
     transition: all 0.2s ease-in;
-    outline: 1px solid #534d93;
-    border: 1px solid #534d93;
+    outline: 1px solid var(--border-focus);
+    border: 1px solid var(--border-focus);
   }
 
   input::placeholder {
     font-family: "ubuntu-regular";
-    color: #98979d;
+    color: var(--text-muted);
   }
 }
 
 .error {
-  outline: 1px solid #9d5a63;
-  border: 1px solid #9d5a63;
+  outline: 1px solid var(--border-error);
+  border: 1px solid var(--border-error);
 }
 
 /* ------------------------------ STEP 2 ------------------------------ */
@@ -305,7 +348,7 @@ input {
 }
 
 .option:hover {
-  border: 1px solid #534d93;
+  border: 1px solid var(--border-focus);
   transition: all 0.1s ease-in;
 }
 
@@ -318,7 +361,7 @@ input {
 }
 
 .btn-area {
-  background-color: #f8f9fe;
+  background-color: var(--bg-muted);
   padding: 15px;
 
   border-radius: 11px;
@@ -338,12 +381,12 @@ input {
 }
 
 .m-or-y {
-  color: #1a365b;
+  color: var(--text-primary);
   transition: all 0.1s ease-in;
 }
 
 .discount {
-  color: #1a365b;
+  color: var(--text-primary);
 }
 
 //toggle switch
@@ -354,7 +397,7 @@ input {
   display: inline-block;
   position: relative;
   border-radius: 30px;
-  background-color: #03295a;
+  background-color: var(--btn-bg);
   cursor: pointer;
 
   top: 4px;
@@ -368,7 +411,7 @@ input {
   left: 10px;
   transform: translate(-50%);
   border-radius: 50%;
-  background: white;
+  background: var(--btn-text);
 }
 
 #toggle:checked ~ .switch .toggle-btn {
@@ -400,7 +443,7 @@ input {
     width: 18px;
     height: 18px;
     //background-color: #534D93;
-    border: 1px solid #d9d9db;
+    border: 1px solid var(--border-primary);
     border-radius: 4px;
 
     img {
@@ -458,7 +501,7 @@ input {
   .change-plan {
     font-size: 15px;
     cursor: pointer;
-    color: #9797a1;
+    color: var(--text-secondary);
     text-decoration: underline;
     text-underline-position: under;
   }
@@ -469,25 +512,25 @@ input {
 
   .addons {
     display: flex;
-    color: #9797a1;
+    color: var(--text-secondary);
     line-height: 37px;
 
     .addon-cost {
-      color: #1a365b;
+      color: var(--text-primary);
     }
   }
 }
 
 .total {
   padding: 30px;
-  color: #9797a1;
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
 
   .total-cost {
     font-family: "ubuntu-bold";
     font-size: 20px;
-    color: #413eff;
+    color: var(--btn-confirm-bg);
   }
 }
 
@@ -507,11 +550,11 @@ input {
 .thank-you {
   font-family: "ubuntu-bold";
   font-size: 30px;
-  color: #1a365b;
+  color: var(--text-primary);
 }
 .notice {
   line-height: 25px;
-  color: #93939b;
+  color: var(--text-secondary);
 }
 
 .thankyou-btn {
@@ -520,15 +563,15 @@ input {
   border-radius: 8px;
   padding: 13px 18px;
   font-size: 16px;
-  color: white;
-  background-color: #413eff;
-  border: 1px solid #413eff;
+  color: var(--btn-text);
+  background-color: var(--btn-confirm-bg);
+  border: 1px solid var(--btn-confirm-bg);
   margin-top: 15px;
 }
 
 .thankyou-btn:hover {
-  background-color: #6865ff;
-  border: 1px solid #6865ff;
+  background-color: var(--btn-confirm-hover);
+  border: 1px solid var(--btn-confirm-hover);
 }
 
 /* ------------------------------ BUTTONS ------------------------------ */
@@ -546,35 +589,35 @@ input {
   .rgt-btn {
     width: 110.24px;
     float: right;
-    color: white;
-    background-color: #03295a;
-    border: 1px solid #03295a;
+    color: var(--btn-text);
+    background-color: var(--btn-bg);
+    border: 1px solid var(--btn-bg);
   }
 }
 
 .lft-btn {
-  color: #93939b;
-  background-color: white;
-  border: 1px solid white;
+  color: var(--btn-ghost-text);
+  background-color: transparent;
+  border: 1px solid transparent;
 }
 
 .rgt-btn:hover {
-  background-color: #174a89;
-  border: 1px solid #174a89;
+  background-color: var(--btn-bg-hover);
+  border: 1px solid var(--btn-bg-hover);
 }
 
 .confirm {
-  background-color: #413eff !important;
-  border: 1px solid #413eff !important;
+  background-color: var(--btn-confirm-bg) !important;
+  border: 1px solid var(--btn-confirm-bg) !important;
 }
 
 .confirm:hover {
-  background-color: #6865ff !important;
-  border: 1px solid #6865ff !important;
+  background-color: var(--btn-confirm-hover) !important;
+  border: 1px solid var(--btn-confirm-hover) !important;
 }
 
 .lft-btn:hover {
-  color: #03295a;
+  color: var(--text-primary);
 }
 
 /* ------------------------------------------------------------------------------------------------------------------------
@@ -585,12 +628,12 @@ input {
 
 @media (max-width: 971px) {
   body {
-    background-color: white;
+    background-color: var(--bg-primary);
   }
 
   #container {
     width: 375px;
-    background-color: #eef5ff;
+    background-color: var(--bg-primary);
     height: 100vh;
     min-height: 667px;
 
@@ -600,6 +643,15 @@ input {
       grid-template-rows: 100px;
       box-sizing: border-box;
     }
+  }
+
+  #switcher {
+    top: 12px;
+    right: 12px;
+    flex-direction: row;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 16px;
   }
 
   .navbar {
@@ -629,7 +681,7 @@ input {
 
   .content {
     font-family: "ubuntu-regular";
-    background-color: white;
+    background-color: var(--bg-card);
     border-radius: 10px;
     //width: 290px;
     height: auto;

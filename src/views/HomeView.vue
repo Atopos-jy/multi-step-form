@@ -192,6 +192,10 @@
         </div>
 
       </div>
+      <div id="switcher">
+        <LanguageSwitcher />
+        <ThemeToggle />
+      </div>
     </div>
   </div>
 </template>
@@ -204,6 +208,8 @@ import type { IStep2, IStep3, StepType } from '@/types/items'
 import _ from 'lodash'
 import { validateName, validateEmail, validatePhone, type FieldValidationState } from '@/utils/validators'
 import { createDebouncedValidator, type ValidationCallback } from '@/utils/validators'
+import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
+import ThemeToggle from '@/components/ThemeToggle.vue'
 
 import tabs from '@/assets/data/tabs-info.json'
 import contentJson from '@/assets/data/content.json'

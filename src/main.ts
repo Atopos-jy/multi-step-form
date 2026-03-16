@@ -10,7 +10,10 @@ const pinia = createPinia();
 // 注册持久化插件
 pinia.use(formPersistencePlugin);
 
-// 配置i18n
-setupI18n(createApp(App));
+const app = createApp(App);
+// createApp(App).use(router).use(pinia).mount("#app");
+app.use(router);
+app.use(pinia);
+setupI18n(app);
 
-createApp(App).use(router).use(pinia).mount("#app");
+app.mount("#app");

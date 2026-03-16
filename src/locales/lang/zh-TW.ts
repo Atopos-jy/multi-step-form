@@ -1,7 +1,3 @@
-import form from "../modules/form";
-import steps from "../modules/steps";
-import common from "../modules/common";
-
 export default {
   form: {
     personalInfo: {
